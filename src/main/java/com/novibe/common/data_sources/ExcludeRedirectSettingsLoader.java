@@ -6,6 +6,7 @@ import com.novibe.common.util.EnvParser;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 @Service
@@ -16,7 +17,7 @@ public class ExcludeRedirectSettingsLoader {
                 .stream()
                 .flatMap(List::stream)
                 .map(String::trim)
-                .map(String::toLowerCase)
+                .map(domain -> domain.toLowerCase(Locale.ROOT))
                 .map(DataParser::removeWWW)
                 .distinct()
                 .toList();

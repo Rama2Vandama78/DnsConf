@@ -15,8 +15,7 @@ import java.util.List;
 public class NextDnsRewriteClient extends AbstractNextDnsApiClient {
 
     public List<RewriteDto> fetchRewrites() {
-        return get(path(), MultiRewriteResponse.class)
-                .getData();
+        return fetchAllPages(MultiRewriteResponse.class);
     }
 
     public void saveRewrites(List<CreateRewriteDto> rewriteDtos) {

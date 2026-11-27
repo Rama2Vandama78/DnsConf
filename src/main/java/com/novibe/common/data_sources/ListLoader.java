@@ -10,6 +10,7 @@ import com.novibe.common.util.Log;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.StructuredTaskScope;
 import java.util.function.Predicate;
@@ -72,7 +73,7 @@ public abstract class ListLoader<T> extends HttpRequestSender {
                     .parallel()
                     .filter(line -> !line.isBlank())
                     .filter(line -> !DataParser.isComment(line))
-                    .map(String::toLowerCase)
+                    .map(line -> line.toLowerCase(Locale.ROOT))
                     .map(DataParser::parseHostsLine)
                     .flatMap(List::stream)
                     .filter(filterRelatedLines())

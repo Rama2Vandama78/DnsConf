@@ -5,6 +5,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.function.Predicate;
 
+import static java.util.Objects.nonNull;
+
 @Service
 public class HostsBlockListsLoader extends ListLoader<String> {
 
@@ -16,9 +18,15 @@ public class HostsBlockListsLoader extends ListLoader<String> {
         return "Block";
     }
 
+    /**
+     * A hosts line may contain an IP without a domain (for example a bare {@code 0.0.0.0});
+     * such a line has nothing to block and must not reach the API clients.
+     */
     @Override
     protected Predicate<HostsLine> filterRelatedLines() {
-        return line -> isBlockIp(line.ip()) && !isLocalhost(line.domain()) || line.hasDomainOnly();
+        return line -> nonNull(line.domain())
+                && !isLocalhost(line.domain())
+                && (line.hasDomainOnly() || isBlockIp(line.ip()));
     }
 
     @Override
@@ -37,7 +45,7 @@ public class HostsBlockListsLoader extends ListLoader<String> {
 
     private static boolean isLocalhost(String domain) {
         for (String localhost : LOCALHOST_NAME) {
-            if (domain.equals(localhost))
+            if (localhost.equals(domain))
                 return true;
         }
         return false;

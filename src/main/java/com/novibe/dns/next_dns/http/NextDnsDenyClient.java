@@ -14,8 +14,7 @@ import java.util.List;
 public class NextDnsDenyClient extends AbstractNextDnsApiClient {
 
     public List<DenyDto> fetchDenylist() {
-        return get(path(), MultiDenyResponse.class)
-                .getData();
+        return fetchAllPages(MultiDenyResponse.class);
     }
 
     public void saveDenys(List<CreateDenyDto> denyDtos) {
