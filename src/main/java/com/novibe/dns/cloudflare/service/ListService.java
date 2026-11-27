@@ -185,6 +185,9 @@ public class ListService {
     }
 
     static <T> List<List<T>> cutChunks(List<T> list) {
+        if (list.isEmpty()) {
+            return List.of();
+        }
         final int chunkSize = 1000;
         List<List<T>> chunks = new ArrayList<>();
         if (list.size() <= chunkSize) {

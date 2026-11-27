@@ -7,10 +7,17 @@ import com.novibe.common.exception.DnsHttpError;
 import com.novibe.common.util.Log;
 import com.novibe.dns.next_dns.http.dto.response.NextDnsResponse;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Function;
 
+import static java.util.Objects.isNull;
+import static java.util.Objects.nonNull;
 import static java.util.Optional.ofNullable;
 
 public abstract class AbstractNextDnsApiClient extends ApiRequestSender {
@@ -63,6 +70,32 @@ public abstract class AbstractNextDnsApiClient extends ApiRequestSender {
             Log.fail("Make sure that values of AUTH_SECRET and CLIENT_ID belongs to same account! Providing a new API Token to AUTH_SECRET may help.");
         }
         throw dnsHttpError;
+    }
+
+    /**
+     * NextDNS returns list endpoints page by page. The response carries an opaque cursor in
+     * {@code meta.pagination.cursor}; it is {@code null} after the last page.
+     */
+    protected <T> List<T> fetchAllPages(Class<? extends NextDnsResponse<List<T>>> responseType) {
+        List<T> items = new ArrayList<>();
+        Set<String> visitedCursors = new HashSet<>();
+        String cursor = null;
+        do {
+            String pagePath = isNull(cursor) ? path() : path() + "?cursor=" + encode(cursor);
+            NextDnsResponse<List<T>> response = get(pagePath, responseType);
+            if (nonNull(response) && ofNullable(response.getErrors()).isPresent()) {
+                throw new ProfileSetupException("Failed to fetch NextDNS list page: " + response.getErrors());
+            }
+            if (nonNull(response) && nonNull(response.getData())) {
+                items.addAll(response.getData());
+            }
+            cursor = isNull(response) ? null : response.nextCursor();
+        } while (nonNull(cursor) && visitedCursors.add(cursor));
+        return items;
+    }
+
+    private static String encode(String cursor) {
+        return URLEncoder.encode(cursor, StandardCharsets.UTF_8).replace("+", "%20");
     }
 
     /**

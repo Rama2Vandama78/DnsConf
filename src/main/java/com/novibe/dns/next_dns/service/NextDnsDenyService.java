@@ -21,8 +21,8 @@ public class NextDnsDenyService {
         Log.io("Fetching existing denylist from NextDNS");
         List<DenyDto> existingDenyList = nextDnsDenyClient.fetchDenylist();
         Set<String> existingDomainsSet = existingDenyList.stream()
-                .filter(DenyDto::isActive)
-                .map(DenyDto::getId)
+                .filter(DenyDto::active)
+                .map(DenyDto::id)
                 .collect(Collectors.toSet());
         newDenyList.removeIf(existingDomainsSet::contains);
         return newDenyList;
@@ -37,7 +37,7 @@ public class NextDnsDenyService {
     public void removeAll() {
         Log.io("Fetching existing denylist from NextDNS");
         List<DenyDto> existing = nextDnsDenyClient.fetchDenylist();
-        List<String> ids = existing.stream().map(DenyDto::getId).toList();
+        List<String> ids = existing.stream().map(DenyDto::id).toList();
         Log.io("Removing denylist from NextDNS");
         nextDnsDenyClient.deleteDenysByIds(ids);
     }
