@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.novibe.common.base_structures.DnsProfile;
 import com.novibe.common.exception.ProfileSetupException;
 import com.novibe.dns.next_dns.http.dto.request.CreateRewriteDto;
+import com.novibe.dns.next_dns.http.dto.response.rewrite.RewriteDto;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -22,8 +23,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
@@ -87,6 +88,40 @@ class NextDnsRewriteClientTest {
 
         assertEquals(List.of(), nextDnsRewriteClient.fetchRewrites());
         verify(httpClient, times(2)).send(any(), any());
+    }
+
+    @Test
+    void followsCursorUntilItIsNull() throws IOException, InterruptedException {
+        doAnswer(invocation -> {
+            HttpRequest request = invocation.getArgument(0);
+            String uri = request.uri().toString();
+            if (uri.contains("cursor=page-2")) {
+                return response(200, """
+                        {"data":[{"id":"2","name":"second.com","content":"2.2.2.2"}],
+                         "meta":{"pagination":{"cursor":null}}}
+                        """);
+            }
+            return response(200, """
+                    {"data":[{"id":"1","name":"first.com","content":"1.1.1.1"}],
+                     "meta":{"pagination":{"cursor":"page-2"}}}
+                    """);
+        }).when(httpClient).send(any(), any());
+
+        List<RewriteDto> rewrites = nextDnsRewriteClient.fetchRewrites();
+
+        assertEquals(List.of("first.com", "second.com"), rewrites.stream().map(RewriteDto::name).toList());
+        verify(httpClient, times(2)).send(any(), any());
+    }
+
+    @Test
+    void failsWhenListPageIsRefused() throws IOException, InterruptedException {
+        doReturn(response(200, "{\"errors\":[{\"code\":\"invalid\"}]}")).when(httpClient).send(any(), any());
+
+        ProfileSetupException exception = assertThrows(ProfileSetupException.class,
+                () -> nextDnsRewriteClient.fetchRewrites());
+
+        assertTrue(exception.getMessage().startsWith("Failed to fetch NextDNS list page"));
+        verify(httpClient, times(1)).send(any(), any());
     }
 
     private HttpResponse<String> response(int statusCode, String body) {

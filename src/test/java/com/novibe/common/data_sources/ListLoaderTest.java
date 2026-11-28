@@ -15,6 +15,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.List;
+import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -71,6 +72,21 @@ class ListLoaderTest {
                 ),
                 routes
         );
+    }
+
+    @Test
+    void lowercasesDomainsIndependentlyOfDefaultLocale() throws IOException, InterruptedException {
+        Locale previousLocale = Locale.getDefault();
+        try {
+            Locale.setDefault(Locale.forLanguageTag("tr-TR"));
+            doReturn(response(200, "1.2.3.4 INVITE.COM", HOSTS_URL)).when(httpClient).send(any(), any());
+
+            List<BypassRoute> routes = loader.fetchWebsites(List.of(HOSTS_URL));
+
+            assertEquals(List.of("invite.com"), routes.stream().map(BypassRoute::website).toList());
+        } finally {
+            Locale.setDefault(previousLocale);
+        }
     }
 
     @Test

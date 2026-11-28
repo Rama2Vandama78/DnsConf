@@ -27,6 +27,11 @@ class ListServiceTest {
     }
 
     @Test
+    void cutChunksReturnsNoChunksForEmptyList() {
+        assertEquals(List.of(), ListService.cutChunks(List.of()));
+    }
+
+    @Test
     void sendsWildcardDomainsAsPlainOnesWithoutDuplicates() {
         List<String> websites = List.of("*.ads.example", "ads.example", "tracker.example", "*.tracker.example");
 
