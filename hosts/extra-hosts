@@ -1,0 +1,35 @@
+# Additional redirect domains for DnsConf — extends GeoHide coverage.
+# Relay IPs belong to GeoHide DNS (same IPs as in Internet-Helper/GeoHideDNS hosts).
+# Domains below are missing from the GeoHide hosts file and break the
+# ChatGPT desktop app and Grok without them.
+
+# ChatGPT desktop app (Windows / macOS)
+193.233.112.67 desktop.chat.openai.com
+193.233.112.68 desktop.chat.openai.com
+193.233.112.88 desktop.chat.openai.com
+159.194.200.33 desktop.chat.openai.com
+
+# Grok / xAI
+193.233.112.67 grok.com
+193.233.112.68 grok.com
+193.233.112.88 grok.com
+159.194.200.33 grok.com
+193.233.112.67 www.grok.com
+193.233.112.68 www.grok.com
+193.233.112.88 www.grok.com
+159.194.200.33 www.grok.com
+193.233.112.67 x.ai
+193.233.112.68 x.ai
+193.233.112.88 x.ai
+159.194.200.33 x.ai
+193.233.112.67 accounts.x.ai
+193.233.112.68 accounts.x.ai
+193.233.112.88 accounts.x.ai
+159.194.200.33 accounts.x.ai
+
+# Uncomment ONLY if ChatGPT login hangs at the browser-check step.
+# If captchas on OTHER sites break after uncommenting, remove these lines.
+# 193.233.112.67 challenges.cloudflare.com
+# 193.233.112.68 challenges.cloudflare.com
+# 193.233.112.88 challenges.cloudflare.com
+# 159.194.200.33 challenges.cloudflare.com
